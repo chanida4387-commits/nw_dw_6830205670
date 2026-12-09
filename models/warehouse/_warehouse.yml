@@ -1,0 +1,96 @@
+version: 2
+
+models:
+  - name: dim_customer
+    description: ตารางมิติข้อมูลลูกค้า
+    columns:
+      - name: customer_key
+        description: Surrogate key ของลูกค้า
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: รหัสลูกค้าจากระบบต้นทาง
+        tests:
+          - unique
+          - not_null
+  - name: dim_employee
+    description: ตารางมิติข้อมูลพนักงาน
+    columns:
+      - name: employee_key
+        tests: [unique, not_null]
+      - name: employee_id
+        tests: [unique, not_null]
+  - name: dim_product
+    description: ตารางมิติข้อมูลสินค้า
+    columns:
+      - name: product_key
+        description: Surrogate key ของสินค้า
+        tests:
+          - unique
+          - not_null
+      - name: product_id
+        description: รหัสสินค้าจากระบบต้นทาง
+        tests:
+          - unique
+          - not_null
+  - name: dim_date
+    description: ตารางมิติวันที่ (ปี 2003–2006)
+    columns:
+      - name: date_key
+        description: คีย์วันที่รูปแบบ YYYYMMDD
+        tests:
+          - unique
+          - not_null
+  - name: dim_shipper
+    description: ตารางมิติบริษัทขนส่ง (รวมแถวพิเศษ Unknown)
+    columns:
+      - name: shipper_key
+        description: Surrogate key ของบริษัทขนส่ง
+        data_tests:
+          - unique
+          - not_null
+      
+
+  - name: fact_sales
+    columns:
+      - name: source_system
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['current', 'legacy']
+      - name: order_date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: customer_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+      - name: employee_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_employee')
+                field: employee_key
+      - name: product_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_key
+      - name: shipper_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_shipper')
+                field: shipper_key
